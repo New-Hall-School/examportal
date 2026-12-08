@@ -31,11 +31,11 @@ body{
 
     color:white;
     text-align:center;
-    padding:60px 20px;
+    padding:30px 20px;
 }
 
 .hero img{
-    max-width:500px;
+    max-width:350px;
     width:100%;
     margin-bottom:20px;
 }
@@ -82,28 +82,19 @@ body{
 .exam-grid{
     display:grid;
     grid-template-columns:
-        repeat(auto-fill,minmax(320px,1fr));
-    gap:20px;
+        repeat(auto-fit,minmax(500px,1fr));
+    gap:25px;
 }
 
 .exam-card{
-
     background:white;
-    border-radius:10px;
-    box-shadow:
-        0 2px 8px rgba(0,0,0,.15);
-
-    padding:20px;
+    border-radius:12px;
+    box-shadow:0 3px 10px rgba(0,0,0,.15);
+    padding:25px;
 }
 
 .exam-card h3{
     margin-top:0;
-}
-
-.exam-board{
-    font-weight:600;
-    color:#991b1e;
-    margin-bottom:10px;
 }
 
 .start-btn{
@@ -190,106 +181,52 @@ body{
 
 async function loadExams() {
 
-    const response =
-        await fetch('exams.json');
-
-    const exams =
-        await response.json();
+    const response = await fetch('exams.json');
+    const exams = await response.json();
 
     const search =
-        document
-            .getElementById('search')
-            .value
-            .toLowerCase();
+        document.getElementById('search')
+        .value
+        .toLowerCase();
 
-    let categories = {};
+    let html = '<div class="exam-grid">';
 
     exams.forEach(exam => {
 
-        if(
+        if (
+            exam.title.toLowerCase().includes(search) ||
+            exam.board.toLowerCase().includes(search)
+        ) {
 
-            exam.title
-                .toLowerCase()
-                .includes(search)
+            html += `
 
-            ||
+                <div class="exam-card">
 
-            exam.board
-                .toLowerCase()
-                .includes(search)
+                    <h3>
+                        ${exam.title}
+                    </h3>
 
-        ){
+                    <p>
+                        ${exam.description}
+                    </p>
 
-            if(!categories[exam.category]){
+                    <a class="start-btn"
+                       href="${exam.url}">
 
-                categories[exam.category]=[];
+                        Start Examination
 
-            }
+                    </a>
 
-            categories[exam.category]
-                .push(exam);
+                </div>
+
+            `;
         }
 
     });
 
-    let html='';
+    html += '</div>';
 
-    Object.keys(categories)
-        .sort()
-        .forEach(category=>{
-
-        html +=
-        `<div class="category-title">
-            ${category}
-        </div>`;
-
-        html +=
-        `<div class="exam-grid">`;
-
-        categories[category]
-            .forEach(exam=>{
-
-            html+=`
-
-            <div class="exam-card">
-
-                <div class="exam-board">
-                    ${exam.board}
-                </div>
-
-                <h3>
-                    ${exam.title}
-                </h3>
-
-                <p>
-                    ${exam.description}
-                </p>
-
-                <a class="start-btn"
-                   href="${exam.url}">
-
-                    Start Examination
-
-                </a>
-
-            </div>
-
-            `;
-        });
-
-        html += `</div>`;
-
-    });
-
-    document.getElementById(
-        'examContainer'
-    ).innerHTML = html;
-
+    document.getElementById('examContainer').innerHTML = html;
 }
 
 loadExams();
-
-</script>
-
-</body>
-</html>
